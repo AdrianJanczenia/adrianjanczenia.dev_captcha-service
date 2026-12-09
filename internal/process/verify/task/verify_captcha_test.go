@@ -14,7 +14,7 @@ type fakeCaptchaVerifier struct {
 }
 
 func (f *fakeCaptchaVerifier) VerifyCaptcha(_ context.Context, key, answer string) (string, error) {
-	if key != "captcha:id" || answer != "answer" {
+	if key != "captcha:id" || answer != "ANSWER" {
 		return "", errors.New("unexpected arguments")
 	}
 	return f.result, f.err
