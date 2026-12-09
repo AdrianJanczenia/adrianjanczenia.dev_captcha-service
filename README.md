@@ -12,7 +12,7 @@ This Go service issues signed proof-of-work (PoW) challenges, generates image CA
 
 The client finds a nonce for which the SHA-256 hash of `seed + nonce` begins with the configured number of zero hexadecimal characters. The service checks the HMAC signature and timestamp before accepting the work. Redis `SETNX` prevents the same seed from creating multiple CAPTCHAs, including under concurrent requests.
 
-The `captcha:<id>` key holds the answer, remaining attempts, and solved flag, with expiry enforced by its Redis TTL. The short script in `internal/service/redis/scripts/verify_captcha.lua` verifies an answer and updates this state atomically without extending the TTL. It is embedded in the Go binary. Incorrect answers consume an attempt; a correct answer marks the challenge as solved. Verification itself does not issue a CV token or remove the solved state: the content service handles that next step.
+The `captcha:<id>` key holds the answer, remaining attempts, and solved flag, with expiry enforced by its Redis TTL. The short script in `internal/service/redis/scripts/verify_captcha.lua` verifies an answer and updates this state atomically without extending the TTL. It is embedded in the Go binary. The generated images use uppercase characters; submitted answers are converted to uppercase before comparison. Incorrect answers consume an attempt; a correct answer marks the challenge as solved. Verification itself does not issue a CV token or remove the solved state: the content service handles that next step.
 
 The code separates HTTP handlers, use-case processes and tasks, and the Redis adapter. Dependencies are assembled in `internal/app` and passed to constructors; there is no process-wide configuration variable. The image library's required store is discarded because Redis is the source of challenge state.
 
@@ -20,7 +20,7 @@ Error responses use a JSON `error` slug with the appropriate HTTP status. Invali
 
 ## Configuration
 
-The service uses Go 1.25.1 (see `go.mod`). `APP_ENV=production` selects `config/production/config.yml`; otherwise the local file is used. Supply `REDIS_URL` and `HMAC_SECRET` through environment variables; their YAML fields are intentionally empty. The configuration also defines the HTTP port, PoW difficulty and lifetime, CAPTCHA lifetime and attempt limit, and startup retry policy. Startup validates these settings and checks Redis with a bounded ping.
+The service uses Go 1.27.3 (see `go.mod`). `APP_ENV=production` selects `config/production/config.yml`; otherwise the local file is used. Supply `REDIS_URL` and `HMAC_SECRET` through environment variables; their YAML fields are intentionally empty. The configuration also defines the HTTP port, PoW difficulty and lifetime, CAPTCHA lifetime and attempt limit, and startup retry policy. Startup validates these settings and checks Redis with a bounded ping.
 
 Keep the PoW difficulty consistent with the front-end implementation: its current JavaScript solver expects four leading zero hexadecimal characters.
 

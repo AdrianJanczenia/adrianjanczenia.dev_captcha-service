@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"strings"
 
 	"github.com/AdrianJanczenia/adrianjanczenia.dev_captcha-service/internal/logic/errors"
 )
@@ -19,10 +20,11 @@ func NewVerifyCaptchaTask(client CaptchaVerifier) *VerifyCaptchaTask {
 }
 
 func (t *VerifyCaptchaTask) Execute(ctx context.Context, id, answer string) error {
-	result, err := t.client.VerifyCaptcha(ctx, "captcha:"+id, answer)
+	result, err := t.client.VerifyCaptcha(ctx, "captcha:"+id, strings.ToUpper(answer))
 	if err != nil {
 		return errors.ErrInternalServerError
 	}
+
 	switch result {
 	case "solved":
 		return nil
